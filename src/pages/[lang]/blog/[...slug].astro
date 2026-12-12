@@ -1,0 +1,34 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Giscus from "../../../components/Giscus.astro";
+import { getCollection, render } from "astro:content";
+import { formatDate } from "../../../utils/content";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog", ({ data }) => !data.draft);
+  return posts.map((post) => {
+    const [lang, ...slug] = post.id.split("/");
+    return { params: { lang, slug: slug.join("/") }, props: { post } };
+  });
+}
+const { post } = Astro.props;
+const lang = post.data.lang as "zh" | "en";
+const { Content, headings } = await render(post);
+---
+<BaseLayout title={post.data.title} description={post.data.description} lang={lang}>
+  <article class="article" data-pagefind-body>
+    <header class="article-header">
+      <a class="back-link" href={`/${lang}/blog/`}>← {lang === "zh" ? "返回文章" : "Back to writing"}</a>
+      <p class="eyebrow">JOURNAL / {post.data.tags[0]?.toUpperCase() ?? "NOTE"}</p>
+      <h1>{post.data.title}</h1>
+      <p class="article-description">{post.data.description}</p>
+      <div class="post-meta">
+        <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate, lang)}</time>
+        {post.data.updatedDate && <span>· {lang === "zh" ? "更新于" : "Updated"} {formatDate(post.data.updatedDate, lang)}</span>}
+        <span>· {post.data.tags.join(" / ")}</span>
+      </div>
+    </header>
+    <div class="prose"><Content /></div>
+    {post.data.comments && <Giscus lang={lang} />}
+  </article>
+</BaseLayout>

@@ -1,0 +1,14 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+export function getStaticPaths() { return [{ params: { lang: "zh" } }, { params: { lang: "en" } }]; }
+const lang = Astro.params.lang as "zh" | "en";
+---
+<BaseLayout title={lang === "zh" ? "关于" : "About"} lang={lang}>
+  <header class="page-heading"><p class="eyebrow">03 / ABOUT</p><h1>{lang === "zh" ? "关于这个空间" : "About this space"}</h1><p>{lang === "zh" ? "一个持续更新的个人网站。" : "A personal website, continuously evolving."}</p></header>
+  <div class="about-layout">
+    <div class="about-index"><span>PROFILE / 001</span><span>INDEPENDENT</span><span>BASED IN THE CLOUD</span></div>
+    <div class="prose">
+      {lang === "zh" ? <><h2>你好，我是 DBUG。</h2><p>这里记录我在计算机、人工智能、研究与工程实践中的学习过程，也收纳一些项目、想法和生活观察。</p><p>我更关注长期积累：理解系统如何工作，记录问题如何被解决，以及技术如何影响现实世界。</p><h2>关注方向</h2><ul><li>计算机科学与软件工程</li><li>自然语言处理与大语言模型安全</li><li>开源软件、自动化与个人知识系统</li></ul></> : <><h2>Hello, I'm DBUG.</h2><p>This site collects notes from my learning and practice in computer science, AI, research and engineering, alongside projects and everyday observations.</p><p>I value long-term learning: understanding how systems work, documenting how problems are solved, and examining how technology shapes the world.</p><h2>Interests</h2><ul><li>Computer science and software engineering</li><li>NLP and LLM security</li><li>Open source, automation and personal knowledge systems</li></ul></>}
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,14 @@
+---
+import { formatDate, getPostPath } from "../utils/content";
+const { post, lang = "zh" } = Astro.props;
+---
+<article class="post-card">
+  <div class="post-meta">
+    <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate, lang)}</time>
+    <span class="meta-dot">/</span>
+    <span>{post.data.tags.slice(0, 2).join(" · ")}</span>
+  </div>
+  <h3><a href={getPostPath(lang, post.id)}>{post.data.title}</a></h3>
+  <p>{post.data.description}</p>
+  <a class="read-link" href={getPostPath(lang, post.id)}>{lang === "zh" ? "阅读全文" : "Read article"} <span>↗</span></a>
+</article>

@@ -1,0 +1,4 @@
+# Optional local Wrangler configuration.
+# Pages deployment is performed by GitHub Actions using `wrangler pages deploy`.
+name = "aster-personal-site"
+compatibility_date = "2026-12-01"

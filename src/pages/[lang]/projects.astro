@@ -1,0 +1,17 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { projects } from "../../data/site";
+export function getStaticPaths() { return [{ params: { lang: "zh" } }, { params: { lang: "en" } }]; }
+const lang = Astro.params.lang as "zh" | "en";
+---
+<BaseLayout title={lang === "zh" ? "项目" : "Projects"} lang={lang}>
+  <header class="page-heading"><p class="eyebrow">02 / WORKBENCH</p><h1>{lang === "zh" ? "项目与实验" : "Projects & Experiments"}</h1><p>{lang === "zh" ? "正在构建、维护或探索的东西。" : "Things I am building, maintaining or exploring."}</p></header>
+  <div class="project-grid project-grid-page">
+    {projects.map((project, i) => <article class="project-card">
+      <div class="project-top"><span>0{i + 1} / PROJECT</span><span class="project-status">{project.status}</span></div>
+      <h2>{project.name}</h2><p>{project.description}</p>
+      <div class="tag-row">{project.tags.map((tag) => <span class="tag">{tag}</span>)}</div>
+      <a href={project.href} target="_blank" rel="noreferrer">View project ↗</a>
+    </article>)}
+  </div>
+</BaseLayout>

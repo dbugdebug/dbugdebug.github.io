@@ -1,0 +1,49 @@
+---
+const lang = Astro.props.lang ?? "zh";
+---
+<section class="search-panel" data-search-root data-lang={lang}>
+  <label for="site-search">{lang === "zh" ? "搜索文章" : "Search articles"}</label>
+  <input id="site-search" type="search" placeholder={lang === "zh" ? "输入关键词…" : "Type to search…"} autocomplete="off" />
+  <p class="search-hint">{lang === "zh" ? "搜索标题、正文和标签。" : "Search titles, content and tags."}</p>
+  <div class="search-results" aria-live="polite"></div>
+</section>
+<script>
+  const root = document.querySelector("[data-search-root]");
+  const input = root?.querySelector("input");
+  const output = root?.querySelector(".search-results");
+  const lang = root?.getAttribute("data-lang") || "zh";
+  let index;
+  let timer;
+  async function init() {
+    try {
+      // Pagefind exposes a lightweight search() API; no UI framework is required.
+      index = await import("/pagefind/pagefind.js");
+    } catch {
+      if (output) output.textContent = lang === "zh" ? "搜索索引尚未生成，请重新构建网站。" : "Search index unavailable. Rebuild the site.";
+    }
+  }
+  input?.addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      const query = input.value.trim();
+      if (!query || !output) { if (output) output.innerHTML = ""; return; }
+      if (!index) await init();
+      if (!index?.search) return;
+      const result = await index.search(query);
+      const items = await Promise.all(result.results.slice(0, 8).map((r) => r.data()));
+      output.innerHTML = "";
+      for (const item of items) {
+        const article = document.createElement("article");
+        article.className = "search-result";
+        const link = document.createElement("a");
+        link.href = item.url;
+        link.textContent = item.meta?.title || item.url;
+        const excerpt = document.createElement("p");
+        excerpt.textContent = item.excerpt.replace(/<[^>]*>/g, "");
+        article.append(link, excerpt);
+        output.append(article);
+      }
+      if (!items.length) output.textContent = lang === "zh" ? "没有找到匹配内容。" : "No results found.";
+    }, 180);
+  });
+</script>
