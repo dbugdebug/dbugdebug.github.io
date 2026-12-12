@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="zh" data-theme="system"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v7.5.1"><meta name="description" content="这个网站的第一篇记录，介绍它的用途与内容组织方式。"><meta name="theme-color" content="#faf9f6"><link rel="canonical" href="https://dbugdebug.github.io/zh/blog/welcome/"><link rel="alternate" type="application/rss+xml" title="DBUG RSS" href="/rss.xml"><link rel="icon" type="image/png" sizes="192x192" href="/favicon.png"><link rel="apple-touch-icon" href="/favicon.png"><script>
+      try {
+        const savedTheme = localStorage.getItem("theme");
+        document.documentElement.dataset.theme = savedTheme === "light" || savedTheme === "dark" ? savedTheme : "system";
+      } catch {
+        document.documentElement.dataset.theme = "system";
+      }
+    </script><title>从这里开始 — DBUG</title><link rel="stylesheet" href="/_astro/BaseLayout.yYWdMEgM.css"></head><body><a class="skip-link" href="#main-content">跳到正文</a><div class="site-shell"><header class="site-header"><a class="wordmark" href="/zh/" aria-label="DBUG"><span>DBUG</span></a><nav class="main-nav" aria-label="Main navigation"><a href="/zh/blog/" aria-current="page">文章</a><a href="/zh/projects/">在做的事</a><a href="/zh/about/">关于</a><a href="/zh/search/" class="nav-search">⌕ <span>搜索</span></a><a href="/en/" class="lang-switch">EN</a><button class="theme-toggle" type="button" aria-label="切换深浅主题" title="切换深浅主题" aria-pressed="false">◐</button></nav></header><main id="main-content"><article class="article" data-pagefind-body><header class="article-header"><a class="back-link" href="/zh/blog/">← 返回文章</a><p class="eyebrow">文章 / META</p><h1>从这里开始</h1><p class="article-description">这个网站的第一篇记录，介绍它的用途与内容组织方式。</p><div class="post-meta"><time datetime="2026-12-12T00:00:00.000Z">2026年12月12日</time><span>· Meta / Blog</span></div></header><div class="prose"><h2 id="为什么有这个网站">为什么有这个网站</h2>
+<p>这里会记录技术学习、研究过程、项目实践，以及一些值得长期保存的思考。</p>
+<p>我希望它不仅是一个发布文章的地方，也是一份可迁移、可检索、可持续维护的个人数字档案。</p>
+<h2 id="内容原则">内容原则</h2>
+<ul>
+<li>正文使用普通 Markdown，尽量不绑定特定框架。</li>
+<li>图片与附件尽量随仓库保存，避免内容依赖单一图床。</li>
+<li>网站生成静态文件，托管平台可以替换。</li>
+<li>每篇文章都应该有明确的标题、日期和主题。</li>
+</ul>
+<p>接下来，从一篇篇具体的记录开始。</p>
+</div></article></main><footer class="site-footer"><div><span>© 2026 DBUG</span></div><div class="footer-links"><a href="/rss.xml">RSS</a><a href="https://github.com/dbugdebug" target="_blank" rel="noreferrer">GitHub ↗</a><a href="/en/">English</a></div></footer></div><script type="module">var e=document.documentElement,t=document.querySelector(`.theme-toggle`),n=()=>e.dataset.theme===`dark`||e.dataset.theme===`system`&&window.matchMedia(`(prefers-color-scheme: dark)`).matches,r=t=>e.lang===`zh`?`切换为${t?`浅色`:`深色`}主题`:`Switch to ${t?`light`:`dark`} theme`;t?.setAttribute(`aria-pressed`,String(n())),t&&(t.setAttribute(`aria-label`,r(n())),t.setAttribute(`title`,r(n()))),t?.addEventListener(`click`,()=>{let i=n()?`light`:`dark`;e.dataset.theme=i,t.setAttribute(`aria-pressed`,String(i===`dark`)),t.setAttribute(`aria-label`,r(i===`dark`)),t.setAttribute(`title`,r(i===`dark`));try{localStorage.setItem(`theme`,i)}catch{}});</script></body></html>
