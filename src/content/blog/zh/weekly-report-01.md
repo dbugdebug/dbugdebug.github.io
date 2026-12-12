@@ -3,7 +3,9 @@ title: "web周报1"
 description: "写周报写周报"
 pubDate: 2026-12-12
 lang: zh
-tags: [web]
+tags: 
+  - web
+  - Blog
 draft: false
 comments: true
 ---
