@@ -31,7 +31,6 @@ const canonical = new URL(Astro.url.pathname, site.url).toString();
     <div class="site-shell">
       <header class="site-header">
         <a class="wordmark" href={`/${lang}/`} aria-label={site.name}>
-          <span class="wordmark-mark">✳</span>
           <span>{site.name}</span>
         </a>
         <nav class="main-nav" aria-label="Main navigation">
@@ -46,7 +45,6 @@ const canonical = new URL(Astro.url.pathname, site.url).toString();
       </main>
       <footer class="site-footer">
         <div>
-          <span class="footer-mark">✳</span>
           <span>© {new Date().getFullYear()} {site.author}</span>
         </div>
         <div class="footer-links">

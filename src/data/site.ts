@@ -1,7 +1,7 @@
 export const site = {
-  name: "ASTER / FIELD NOTES",
-  shortName: "Aster",
-  description: "A personal site for technology, research, projects and notes.",
+  name: "DBUG",
+  shortName: "DBUG",
+  description: "DBUG 的个人网站，记录开发、安全学习和正在做的项目。",
   author: "DBUG",
   url: "https://dbugdebug.github.io",
   github: "https://github.com/dbugdebug",
@@ -11,7 +11,7 @@ export const site = {
 export const nav = {
   zh: [
     { href: "/zh/blog/", label: "文章" },
-    { href: "/zh/projects/", label: "项目" },
+    { href: "/zh/projects/", label: "在做的事" },
     { href: "/zh/about/", label: "关于" },
   ],
   en: [

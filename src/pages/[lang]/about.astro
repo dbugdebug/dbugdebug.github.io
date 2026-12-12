@@ -4,11 +4,11 @@ export function getStaticPaths() { return [{ params: { lang: "zh" } }, { params:
 const lang = Astro.params.lang as "zh" | "en";
 ---
 <BaseLayout title={lang === "zh" ? "关于" : "About"} lang={lang}>
-  <header class="page-heading"><p class="eyebrow">03 / ABOUT</p><h1>{lang === "zh" ? "关于这个空间" : "About this space"}</h1><p>{lang === "zh" ? "一个持续更新的个人网站。" : "A personal website, continuously evolving."}</p></header>
+  <header class="page-heading"><p class="eyebrow">关于</p><h1>{lang === "zh" ? "关于我" : "About me"}</h1></header>
   <div class="about-layout">
-    <div class="about-index"><span>PROFILE / 001</span><span>INDEPENDENT</span><span>BASED IN THE CLOUD</span></div>
+    <div class="about-index"><span>DBUG</span><a href="https://github.com/dbugdebug" target="_blank" rel="noreferrer">GitHub ↗</a></div>
     <div class="prose">
-      {lang === "zh" ? <><h2>你好，我是 DBUG。</h2><p>这里记录我在计算机、人工智能、研究与工程实践中的学习过程，也收纳一些项目、想法和生活观察。</p><p>我更关注长期积累：理解系统如何工作，记录问题如何被解决，以及技术如何影响现实世界。</p><h2>关注方向</h2><ul><li>计算机科学与软件工程</li><li>自然语言处理与大语言模型安全</li><li>开源软件、自动化与个人知识系统</li></ul></> : <><h2>Hello, I'm DBUG.</h2><p>This site collects notes from my learning and practice in computer science, AI, research and engineering, alongside projects and everyday observations.</p><p>I value long-term learning: understanding how systems work, documenting how problems are solved, and examining how technology shapes the world.</p><h2>Interests</h2><ul><li>Computer science and software engineering</li><li>NLP and LLM security</li><li>Open source, automation and personal knowledge systems</li></ul></>}
+      {lang === "zh" ? <><p>我是 DBUG。平时做 Web 开发，也在学习应用安全和软件工程。这个站点主要记我正在做的项目、读代码时碰到的问题，以及还没想明白的东西。</p><p>最近写过新生赛系统的代码审查笔记，也在整理 SQL 注入的学习过程。内容不一定完整，后面有新发现会直接补在文章里。</p><p>代码和项目放在 <a href="https://github.com/dbugdebug" target="_blank" rel="noreferrer">GitHub</a>；文章用 Markdown 写，尽量把过程和结论都留下来。</p></> : <><p>I'm DBUG. I build web projects and study application security and software engineering. This site is for project notes, code-reading findings and questions I have not figured out yet.</p><p>Recent writing includes a code review of a programming-contest system and notes from learning SQL injection. Posts may be works in progress; I update them when I learn more.</p><p>My code is on <a href="https://github.com/dbugdebug" target="_blank" rel="noreferrer">GitHub</a>. Articles are written in Markdown, with the process kept alongside the conclusions.</p></>}
     </div>
   </div>
 </BaseLayout>

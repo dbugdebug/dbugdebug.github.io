@@ -18,7 +18,7 @@ comments: true
 
 ## LPOJ code review
 
-因为周四有程序设计新生赛，根据群里面大手子的点拨，决定对新生赛系统进行测试，即https://github.com/Linzecong/LPOJ/，原计划部署ARTEX自动渗透。不过时间比较紧张。当时已经是周三晚上，既然系统是开源的不如先进行code review。review 发现有匿名接口泄露私有题目元数据 ```GET /api/problemdata/?auth=2 ```该接口序列化全部 `ProblemData` 字段，因此会暴露题目 ID、标题、权限状态和标签等元数据。但是题目正文无法获取
+因为周四有程序设计新生赛，根据群里面大手子的点拨，决定对新生赛系统进行测试，即```https://github.com/Linzecong/LPOJ/```，原计划部署ARTEX自动渗透。不过时间比较紧张。当时已经是周三晚上，既然系统是开源的不如先进行code review。review 发现有匿名接口泄露私有题目元数据 ```GET /api/problemdata/?auth=2 ```该接口序列化全部 `ProblemData` 字段，因此会暴露题目 ID、标题、权限状态和标签等元数据。但是题目正文无法获取
 
 在LPOJ/Backend/problem/views.py中
 
