@@ -20,7 +20,7 @@ const enabled = Boolean(repo && repoId && category && categoryId);
   </section>
 )}
 {enabled && <script>
-  const host = document.querySelector(".giscus");
+  const host = document.querySelector<HTMLDivElement>(".giscus");
   if (host && !host.dataset.loaded) {
     host.dataset.loaded = "true";
     const script = document.createElement("script");

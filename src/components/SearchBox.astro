@@ -8,16 +8,21 @@ const lang = Astro.props.lang ?? "zh";
   <div class="search-results" aria-live="polite"></div>
 </section>
 <script>
-  const root = document.querySelector("[data-search-root]");
+  type PagefindItem = { url: string; excerpt: string; meta?: { title?: string } };
+  type PagefindResult = { data: () => Promise<PagefindItem> };
+  type PagefindIndex = { search: (query: string) => Promise<{ results: PagefindResult[] }> };
+
+  const root = document.querySelector<HTMLElement>("[data-search-root]");
   const input = root?.querySelector("input");
   const output = root?.querySelector(".search-results");
   const lang = root?.getAttribute("data-lang") || "zh";
-  let index;
-  let timer;
+  let index: PagefindIndex | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   async function init() {
     try {
       // Pagefind exposes a lightweight search() API; no UI framework is required.
-      index = await import("/pagefind/pagefind.js");
+      const pagefindPath = "/pagefind/pagefind.js";
+      index = (await import(/* @vite-ignore */ pagefindPath)) as PagefindIndex;
     } catch {
       if (output) output.textContent = lang === "zh" ? "搜索索引尚未生成，请重新构建网站。" : "Search index unavailable. Rebuild the site.";
     }
