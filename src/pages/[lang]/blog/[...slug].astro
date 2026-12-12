@@ -13,13 +13,13 @@ export async function getStaticPaths() {
 }
 const { post } = Astro.props;
 const lang = post.data.lang as "zh" | "en";
-const { Content, headings } = await render(post);
+const { Content } = await render(post);
 ---
 <BaseLayout title={post.data.title} description={post.data.description} lang={lang}>
   <article class="article" data-pagefind-body>
     <header class="article-header">
       <a class="back-link" href={`/${lang}/blog/`}>← {lang === "zh" ? "返回文章" : "Back to writing"}</a>
-      <p class="eyebrow">JOURNAL / {post.data.tags[0]?.toUpperCase() ?? "NOTE"}</p>
+      <p class="eyebrow">{lang === "zh" ? "文章" : "WRITING"} / {post.data.tags[0]?.toUpperCase() ?? "NOTE"}</p>
       <h1>{post.data.title}</h1>
       <p class="article-description">{post.data.description}</p>
       <div class="post-meta">

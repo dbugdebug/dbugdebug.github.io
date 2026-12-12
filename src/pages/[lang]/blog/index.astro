@@ -9,7 +9,7 @@ const posts = (await getCollection("blog", ({ data }) => !data.draft && data.lan
 ---
 <BaseLayout title={lang === "zh" ? "文章" : "Writing"} lang={lang}>
   <header class="page-heading">
-    <p class="eyebrow">01 / JOURNAL</p>
+    <p class="eyebrow">{lang === "zh" ? "文章" : "WRITING"}</p>
     <h1>{lang === "zh" ? "文章与笔记" : "Writing & Notes"}</h1>
     <p>{lang === "zh" ? "技术、研究、项目过程，以及值得记录的想法。" : "Technology, research, project logs and ideas worth keeping."}</p>
   </header>

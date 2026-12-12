@@ -4,8 +4,8 @@ const lang = Astro.props.lang ?? "zh";
 <section class="search-panel" data-search-root data-lang={lang}>
   <label for="site-search">{lang === "zh" ? "搜索文章" : "Search articles"}</label>
   <input id="site-search" type="search" placeholder={lang === "zh" ? "输入关键词…" : "Type to search…"} autocomplete="off" />
-  <p class="search-hint">{lang === "zh" ? "搜索标题、正文和标签。" : "Search titles, content and tags."}</p>
-  <div class="search-results" aria-live="polite"></div>
+  <p class="search-hint" role="status" aria-live="polite">{lang === "zh" ? "搜索标题、正文和标签。" : "Search titles, content and tags."}</p>
+  <div class="search-results" aria-live="polite" aria-busy="false"></div>
 </section>
 <script>
   type PagefindItem = { url: string; excerpt: string; meta?: { title?: string } };
@@ -15,40 +15,62 @@ const lang = Astro.props.lang ?? "zh";
   const root = document.querySelector<HTMLElement>("[data-search-root]");
   const input = root?.querySelector("input");
   const output = root?.querySelector(".search-results");
+  const hint = root?.querySelector(".search-hint");
   const lang = root?.getAttribute("data-lang") || "zh";
   let index: PagefindIndex | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  async function init() {
+  let searchGeneration = 0;
+  async function init(generation: number): Promise<boolean> {
     try {
       // Pagefind exposes a lightweight search() API; no UI framework is required.
       const pagefindPath = "/pagefind/pagefind.js";
       index = (await import(/* @vite-ignore */ pagefindPath)) as PagefindIndex;
+      return true;
     } catch {
-      if (output) output.textContent = lang === "zh" ? "搜索索引尚未生成，请重新构建网站。" : "Search index unavailable. Rebuild the site.";
+      if (generation === searchGeneration && hint) hint.textContent = lang === "zh" ? "搜索暂时不可用，请稍后重试。" : "Search is temporarily unavailable. Try again later.";
+      return false;
     }
   }
   input?.addEventListener("input", () => {
+    const generation = ++searchGeneration;
     clearTimeout(timer);
     timer = setTimeout(async () => {
       const query = input.value.trim();
-      if (!query || !output) { if (output) output.innerHTML = ""; return; }
-      if (!index) await init();
-      if (!index?.search) return;
-      const result = await index.search(query);
-      const items = await Promise.all(result.results.slice(0, 8).map((r) => r.data()));
-      output.innerHTML = "";
-      for (const item of items) {
-        const article = document.createElement("article");
-        article.className = "search-result";
-        const link = document.createElement("a");
-        link.href = item.url;
-        link.textContent = item.meta?.title || item.url;
-        const excerpt = document.createElement("p");
-        excerpt.textContent = item.excerpt.replace(/<[^>]*>/g, "");
-        article.append(link, excerpt);
-        output.append(article);
+      if (!output || !hint) return;
+      if (!query) {
+        output.replaceChildren();
+        output.setAttribute("aria-busy", "false");
+        hint.textContent = lang === "zh" ? "搜索标题、正文和标签。" : "Search titles, content and tags.";
+        return;
       }
-      if (!items.length) output.textContent = lang === "zh" ? "没有找到匹配内容。" : "No results found.";
+      hint.textContent = lang === "zh" ? "正在搜索…" : "Searching…";
+      output.setAttribute("aria-busy", "true");
+      try {
+        if (!index && !(await init(generation))) return;
+        if (!index) return;
+        const result = await index.search(query);
+        const items = await Promise.all(result.results.slice(0, 8).map((r) => r.data()));
+        if (generation !== searchGeneration) return;
+        output.replaceChildren();
+        for (const item of items) {
+          const article = document.createElement("article");
+          article.className = "search-result";
+          const link = document.createElement("a");
+          link.href = item.url;
+          link.textContent = item.meta?.title || item.url;
+          const excerpt = document.createElement("p");
+          excerpt.textContent = item.excerpt.replace(/<[^>]*>/g, "");
+          article.append(link, excerpt);
+          output.append(article);
+        }
+        hint.textContent = items.length
+          ? (lang === "zh" ? `${result.results.length} 篇匹配，显示 ${items.length} 篇` : `${result.results.length} results; showing ${items.length}`)
+          : (lang === "zh" ? "没有找到匹配内容。" : "No results found.");
+      } catch {
+        if (generation === searchGeneration) hint.textContent = lang === "zh" ? "搜索失败，请修改关键词重试。" : "Search failed. Try another query.";
+      } finally {
+        if (generation === searchGeneration) output.setAttribute("aria-busy", "false");
+      }
     }, 180);
   });
 </script>
