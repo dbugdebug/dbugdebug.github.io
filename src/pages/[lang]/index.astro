@@ -11,8 +11,8 @@ const lang = Astro.params.lang as "zh" | "en";
 const all = await getCollection("blog", ({ data }) => !data.draft && data.lang === lang);
 const posts = all.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()).slice(0, 4);
 const copy = lang === "zh" ? {
-  eyebrow: "DBUG · 自留地",
-  headline: "你好，我是 DBUG。",
+  eyebrow: "Dbug · 自留地",
+  headline: "你好，我是 Dbug。",
   intro: "最近在做 执行大睡理论，也在学习计算机基础和web安全。这里放文章、项目进度，以及解决问题时留下的笔记。",
   latest: "最近写的",
   more: "所有文章",
@@ -20,8 +20,8 @@ const copy = lang === "zh" ? {
   projects: "更多项目",
   note: "更新随缘喵。"
 } : {
-  eyebrow: "DBUG · PERSONAL SITE",
-  headline: "Hi, I'm DBUG.",
+  eyebrow: "Dbug · PERSONAL SITE",
+  headline: "Hi, I'm Dbug.",
   intro: "I work on web projects and study computer science and application security. This is where I keep articles, project notes and things I learned while fixing problems.",
   latest: "Latest writing",
   more: "All writing",
