@@ -1,11 +1,11 @@
 export const site = {
-  name: "DBUG",
-  shortName: "DBUG",
-  description: "DBUG 的个人网站，记录开发、安全学习和正在做的项目。",
-  author: "DBUG",
+  name: "Dbug",
+  shortName: "Dbug",
+  description: "Dbug 的自留地，记录开发、安全学习和正在做的项目。",
+  author: "Dbug",
   url: "https://dbugdebug.github.io",
   github: "https://github.com/dbugdebug",
-  email: "",
+  email: "dbug[.]debug+site[@]gamil[.]com",
 };
 
 export const nav = {

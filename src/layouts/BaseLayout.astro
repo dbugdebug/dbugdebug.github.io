@@ -33,7 +33,7 @@ const isCurrent = (href: string) => href === `/${lang}/`
         document.documentElement.dataset.theme = "dark";
       }
     </script>
-    <title>{title} — {site.name}</title>
+    <title>{title === site.name ? site.name : `${title} — ${site.name}`}</title>
     {import.meta.env.PUBLIC_CF_BEACON_TOKEN && (
       <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js"
         data-cf-beacon={JSON.stringify({ token: import.meta.env.PUBLIC_CF_BEACON_TOKEN })}></script>

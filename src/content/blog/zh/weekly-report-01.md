@@ -1,5 +1,5 @@
 ---
-title: "web周报1"
+title: "Web_周报_1"
 description: "写周报写周报"
 pubDate: 2026-12-12
 lang: zh
@@ -10,7 +10,7 @@ draft: false
 comments: true
 ---
 
-# web周报1
+# Gstar_Web_周报_1
 
 感觉比较困难（大虚）
 
