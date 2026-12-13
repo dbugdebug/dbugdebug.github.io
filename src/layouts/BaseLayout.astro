@@ -9,15 +9,18 @@ interface Props {
 }
 const { title, description = site.description, lang = "zh" } = Astro.props;
 const canonical = new URL(Astro.url.pathname, site.url).toString();
+const isCurrent = (href: string) => href === `/${lang}/`
+  ? Astro.url.pathname === href
+  : Astro.url.pathname.startsWith(href);
 ---
 <!doctype html>
-<html lang={lang} data-theme="system">
+<html lang={lang} data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#faf9f6" />
+    <meta name="theme-color" content="#0e1013" />
     <link rel="canonical" href={canonical} />
     <link rel="alternate" type="application/rss+xml" title={`${site.name} RSS`} href="/rss.xml" />
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
@@ -25,9 +28,9 @@ const canonical = new URL(Astro.url.pathname, site.url).toString();
     <script is:inline>
       try {
         const savedTheme = localStorage.getItem("theme");
-        document.documentElement.dataset.theme = savedTheme === "light" || savedTheme === "dark" ? savedTheme : "system";
+        document.documentElement.dataset.theme = savedTheme === "light" || savedTheme === "dark" ? savedTheme : "dark";
       } catch {
-        document.documentElement.dataset.theme = "system";
+        document.documentElement.dataset.theme = "dark";
       }
     </script>
     <title>{title} — {site.name}</title>
@@ -41,10 +44,11 @@ const canonical = new URL(Astro.url.pathname, site.url).toString();
     <div class="site-shell">
       <header class="site-header">
         <a class="wordmark" href={`/${lang}/`} aria-label={site.name}>
+          <img class="wordmark-icon" src="/favicon.png" width="34" height="34" alt="" />
           <span>{site.name}</span>
         </a>
         <nav class="main-nav" aria-label="Main navigation">
-          {nav[lang].map((item) => <a href={item.href} aria-current={Astro.url.pathname.startsWith(item.href) ? "page" : undefined}>{item.label}</a>)}
+          {nav[lang].map((item) => <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>{item.label}</a>)}
           <a href={`/${lang}/search/`} class="nav-search" aria-current={Astro.url.pathname.startsWith(`/${lang}/search/`) ? "page" : undefined}>⌕ <span>{lang === "zh" ? "搜索" : "Search"}</span></a>
           <a href={lang === "zh" ? "/en/" : "/zh/"} class="lang-switch">{lang === "zh" ? "EN" : "中"}</a>
           <button class="theme-toggle" type="button" aria-label={lang === "zh" ? "切换深浅主题" : "Toggle color theme"} title={lang === "zh" ? "切换深浅主题" : "Toggle theme"} aria-pressed="false">◐</button>
@@ -64,6 +68,7 @@ const canonical = new URL(Astro.url.pathname, site.url).toString();
         </div>
       </footer>
     </div>
+    <button class="back-to-top" id="back-to-top" type="button" aria-label={lang === "zh" ? "回到顶部" : "Back to top"} title={lang === "zh" ? "回到顶部" : "Back to top"} hidden>↑</button>
     <script>
       const root = document.documentElement;
       const toggle = document.querySelector(".theme-toggle");
@@ -84,6 +89,18 @@ const canonical = new URL(Astro.url.pathname, site.url).toString();
         toggle.setAttribute("aria-label", themeLabel(next === "dark"));
         toggle.setAttribute("title", themeLabel(next === "dark"));
         try { localStorage.setItem("theme", next); } catch { /* Storage can be disabled by browser policy. */ }
+      });
+      const backToTop = document.querySelector<HTMLButtonElement>("#back-to-top");
+      let scrollFrame = 0;
+      window.addEventListener("scroll", () => {
+        if (scrollFrame) return;
+        scrollFrame = requestAnimationFrame(() => {
+          if (backToTop) backToTop.hidden = window.scrollY < 420;
+          scrollFrame = 0;
+        });
+      }, { passive: true });
+      backToTop?.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       });
     </script>
   </body>

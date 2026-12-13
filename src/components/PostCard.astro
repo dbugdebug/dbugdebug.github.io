@@ -1,14 +1,19 @@
 ---
 import { formatDate, getPostPath } from "../utils/content";
-const { post, lang = "zh" } = Astro.props;
+interface Props {
+  post: { id: string; data: { pubDate: Date; tags: string[]; title: string; description: string } };
+  lang?: "zh" | "en";
+}
+const { post, lang = "zh" } = Astro.props as Props;
 ---
-<article class="post-card">
-  <div class="post-meta">
-    <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate, lang)}</time>
-    <span class="meta-dot">/</span>
-    <span>{post.data.tags.slice(0, 2).join(" · ")}</span>
+<article class="post-card" data-post-card data-post-tags={post.data.tags.map((tag) => tag.toLocaleLowerCase()).join("|")}>
+  <div class="post-card-aside">
+    <time class="post-date" datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate, lang)}</time>
+    <div class="post-tags">{post.data.tags.slice(0, 3).map((tag) => <span>{tag}</span>)}</div>
   </div>
-  <h3><a href={getPostPath(lang, post.id)}>{post.data.title}</a></h3>
-  <p>{post.data.description}</p>
-  <a class="read-link" href={getPostPath(lang, post.id)}>{lang === "zh" ? "阅读全文" : "Read article"} <span>↗</span></a>
+  <div class="post-card-body">
+    <h3><a href={getPostPath(lang, post.id)}>{post.data.title}</a></h3>
+    <p>{post.data.description}</p>
+    <a class="read-link" href={getPostPath(lang, post.id)}>{lang === "zh" ? "阅读全文" : "Read article"} <span>↗</span></a>
+  </div>
 </article>

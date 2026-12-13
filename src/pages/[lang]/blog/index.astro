@@ -6,15 +6,44 @@ export function getStaticPaths() { return [{ params: { lang: "zh" } }, { params:
 const lang = Astro.params.lang as "zh" | "en";
 const posts = (await getCollection("blog", ({ data }) => !data.draft && data.lang === lang))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort((a, b) => a.localeCompare(b));
 ---
 <BaseLayout title={lang === "zh" ? "文章" : "Writing"} lang={lang}>
   <header class="page-heading">
-    <p class="eyebrow">{lang === "zh" ? "文章" : "WRITING"}</p>
+    <p class="eyebrow">{lang === "zh" ? "文章 / 随手记" : "WRITING / NOTES"}</p>
     <h1>{lang === "zh" ? "文章与笔记" : "Writing & Notes"}</h1>
     <p>{lang === "zh" ? "技术、研究、项目过程，以及值得记录的想法。" : "Technology, research, project logs and ideas worth keeping."}</p>
   </header>
+  <nav class="category-filters" aria-label={lang === "zh" ? "文章分类筛选" : "Filter writing by category"}>
+    <button class="filter-chip is-active" type="button" data-post-filter="all" aria-pressed="true">{lang === "zh" ? `全部 ${posts.length}` : `All ${posts.length}`}</button>
+    {tags.map((tag) => <button class="filter-chip" type="button" data-post-filter={tag.toLocaleLowerCase()} aria-pressed="false">{tag}</button>)}
+  </nav>
+  <p class="filter-status" role="status" aria-live="polite">{lang === "zh" ? `共 ${posts.length} 篇文章` : `${posts.length} posts`}</p>
   <div class="post-list">
     {posts.map((post) => <PostCard post={post} lang={lang} />)}
-    {!posts.length && <p class="empty-state">No posts yet.</p>}
+    {!posts.length && <p class="empty-state">{lang === "zh" ? "还没有发布的文章。" : "No posts yet."}</p>}
   </div>
 </BaseLayout>
+<script>
+  const filters = document.querySelectorAll<HTMLButtonElement>("[data-post-filter]");
+  const posts = document.querySelectorAll<HTMLElement>("[data-post-card]");
+  const status = document.querySelector<HTMLElement>(".filter-status");
+  const isChinese = document.documentElement.lang === "zh";
+
+  filters.forEach((filter) => filter.addEventListener("click", () => {
+    const selected = filter.dataset.postFilter || "all";
+    let visible = 0;
+    filters.forEach((button) => {
+      const active = button === filter;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    posts.forEach((post) => {
+      const tags = (post.dataset.postTags || "").split("|");
+      const show = selected === "all" || tags.includes(selected);
+      post.hidden = !show;
+      if (show) visible += 1;
+    });
+    if (status) status.textContent = isChinese ? `显示 ${visible} 篇文章` : `Showing ${visible} posts`;
+  }));
+</script>

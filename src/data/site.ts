@@ -10,11 +10,13 @@ export const site = {
 
 export const nav = {
   zh: [
+    { href: "/zh/", label: "首页" },
     { href: "/zh/blog/", label: "文章" },
     { href: "/zh/projects/", label: "在做的事" },
     { href: "/zh/about/", label: "关于" },
   ],
   en: [
+    { href: "/en/", label: "Home" },
     { href: "/en/blog/", label: "Writing" },
     { href: "/en/projects/", label: "Projects" },
     { href: "/en/about/", label: "About" },

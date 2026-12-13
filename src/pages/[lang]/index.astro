@@ -61,10 +61,10 @@ const copy = lang === "zh" ? {
     </div>
     <div class="project-grid">
       {projects.map((project, i) => <article class="project-card">
-        <div class="project-top"><span>0{i + 1} / PROJECT</span><span class="project-status">{project.status}</span></div>
+        <div class="project-top"><span>{lang === "zh" ? `项目 0${i + 1}` : `PROJECT 0${i + 1}`}</span><span class="project-status">{project.status}</span></div>
         <h3>{project.name}</h3><p>{project.description}</p>
         <div class="tag-row">{project.tags.map((tag) => <span class="tag">{tag}</span>)}</div>
-        <a href={project.href} target="_blank" rel="noreferrer" aria-label={`Open ${project.name}`}>Explore ↗</a>
+        <a href={project.href} target="_blank" rel="noreferrer" aria-label={lang === "zh" ? `查看${project.name}` : `Open ${project.name}`}>{lang === "zh" ? "查看项目" : "Explore"} ↗</a>
       </article>)}
     </div>
   </section>
