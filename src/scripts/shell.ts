@@ -22,7 +22,7 @@ if (root) {
   updateClock();
   window.setInterval(updateClock, 1000);
   const fetchJson = async (url: string): Promise<Record<string, unknown>> => {
-    const response = await fetch(url, { signal: AbortSignal.timeout(7000), cache: "no-store" });
+    const response = await fetch(url, { signal: AbortSignal.timeout(7000), cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" });
     if (!response.ok) throw new Error("HTTP " + response.status);
     return await response.json() as Record<string, unknown>;
   };
@@ -41,22 +41,56 @@ if (root) {
     }
     return ipRequest;
   };
-  void publicIp().then(ip => { ipLabel.textContent = ip; })
-    .catch(() => { ipLabel.textContent = t("不可用", "unavailable"); });
-  type Geo = { city: string; region: string; country: string; latitude: number; longitude: number };
-  const locateIp = async (ip: string): Promise<Geo> => {
-    const encoded = encodeURIComponent(ip);
-    for (const url of ["https://ipwho.is/" + encoded, "https://ipapi.co/" + encoded + "/json/"]) {
-      try {
-        const geo = await fetchJson(url);
-        if (geo.success === false || geo.error) continue;
-        const latitude = Number(geo.latitude), longitude = Number(geo.longitude);
-        if (geo.latitude == null || geo.longitude == null || !Number.isFinite(latitude) || !Number.isFinite(longitude)) continue;
-        return { city: String(geo.city || ""), region: String(geo.region || ""),
-          country: String(geo.country_name || geo.country || ""), latitude, longitude };
-      } catch { /* Try the next location service. */ }
+
+  type Geo = { ip: string; city: string; region: string; country: string; latitude: number; longitude: number };
+  let geoRequest: Promise<Geo> | null = null;
+  let geoTime = 0;
+  const locateVisitor = (): Promise<Geo> => {
+    if (!geoRequest || Date.now() - geoTime > 15 * 60 * 1000) {
+      geoTime = Date.now();
+      geoRequest = (async () => {
+        // Approximate city from the visitor's IP, not browser GPS.
+        for (const url of [
+          "https://ipwho.is/?lang=zh-CN&fields=success,ip,city,region,country,latitude,longitude",
+          "https://api.ip.sb/geoip"
+        ]) {
+          try {
+            const data = await fetchJson(url);
+            const latitude = Number(data.latitude), longitude = Number(data.longitude);
+            if (data.success === false || typeof data.ip !== "string" ||
+                typeof data.city !== "string" || !data.city.trim() ||
+                data.latitude == null || data.longitude == null ||
+                !Number.isFinite(latitude) || Math.abs(latitude) > 90 ||
+                !Number.isFinite(longitude) || Math.abs(longitude) > 180) continue;
+            return { ip: data.ip, city: data.city, region: String(data.region || ""),
+              country: String(data.country_name || data.country || ""), latitude, longitude };
+          } catch { /* Try the next city service. */ }
+        }
+        throw new Error("Location services unavailable");
+      })().catch(error => { geoRequest = null; throw error; });
     }
-    throw new Error("Location services unavailable");
+    return geoRequest;
+  };
+  void publicIp().catch(() => locateVisitor().then(geo => geo.ip))
+    .then(ip => { ipLabel.textContent = ip; })
+    .catch(() => { ipLabel.textContent = t("不可用", "unavailable"); });
+  type Weather = { temperature: number; humidity: number; code: number };
+  let weatherCache: { key: string; time: number; value: Weather } | null = null;
+  const currentWeather = async (geo: Geo): Promise<Weather> => {
+    const lat = geo.latitude.toFixed(2), lon = geo.longitude.toFixed(2);
+    const key = lat + "," + lon;
+    if (weatherCache?.key === key && Date.now() - weatherCache.time < 15 * 60 * 1000) return weatherCache.value;
+    const params = new URLSearchParams({ latitude: lat, longitude: lon,
+      current: "temperature_2m,relative_humidity_2m,weather_code", timezone: "auto" });
+    const result = await fetchJson("https://api.open-meteo.com/v1/forecast?" + params);
+    const current = result.current as Record<string, unknown> | undefined;
+    if (!current || typeof current.temperature_2m !== "number" ||
+        typeof current.relative_humidity_2m !== "number" || typeof current.weather_code !== "number" ||
+        !Number.isFinite(current.temperature_2m) || current.relative_humidity_2m < 0 ||
+        current.relative_humidity_2m > 100) throw new Error("Weather unavailable");
+    const value = { temperature: current.temperature_2m, humidity: current.relative_humidity_2m, code: current.weather_code };
+    weatherCache = { key, time: Date.now(), value };
+    return value;
   };
   const commands = ["help", "man", "ls", "ll", "cd", "pwd", "cat", "open", "blog", "about", "projects",
     "search", "find", "tree", "fastfetch", "clear", "theme", "addr", "ifconfig", "echo", "printf",
@@ -132,33 +166,30 @@ if (root) {
   const ifconfig = async (echo: HTMLElement) => {
     setStatus(echo, "pending");
     write(t("查询公网 IP、近似城市与天气…", "Looking up public IP, approximate city and weather…"));
-    let ip: string;
-    try {
-      ip = await publicIp();
-      ipLabel.textContent = ip;
-      write("IP: " + ip);
-    } catch {
-      write(t("公网 IP 服务不可用，请检查网络后重试。", "Public IP services unavailable. Check your connection and retry."), "shell-error");
-      setStatus(echo, "failure"); return;
-    }
     let geo: Geo;
     try {
-      geo = await locateIp(ip);
+      geo = await locateVisitor();
+      ipLabel.textContent = geo.ip;
+      write("IP: " + geo.ip);
       write(t("城市（估算）: ", "City (approx.): ") + [geo.city, geo.region, geo.country].filter(Boolean).join(", "));
     } catch {
-      write(t("IP 已获取，城市服务不可用。", "IP available; location services unavailable."), "shell-error");
+      try {
+        const ip = await publicIp();
+        ipLabel.textContent = ip; write("IP: " + ip);
+      } catch { write(t("公网 IP 服务不可用。", "Public IP services unavailable."), "shell-error"); }
+      write(t("城市服务不可用。", "Location services unavailable."), "shell-error");
       setStatus(echo, "failure"); return;
     }
-    const params = new URLSearchParams({ latitude: String(geo.latitude), longitude: String(geo.longitude),
-      current: "temperature_2m,weather_code", timezone: "auto" });
     try {
-      const res = await fetch("https://api.open-meteo.com/v1/forecast?" + params, { signal: AbortSignal.timeout(12000) });
-      if (!res.ok) throw new Error();
-      const body = await res.json();
-      if (!body.current || typeof body.current.weather_code !== "number") throw new Error();
-      write(t("天气: ", "Weather: ") + weatherLabel(body.current.weather_code) + " · " + body.current.temperature_2m + " °C · Open-Meteo");
-    } catch { write(t("天气服务不可用。", "Weather service unavailable."), "shell-error"); setStatus(echo, "failure"); return; }
-    setStatus(echo, "success");
+      const weather = await currentWeather(geo);
+      write(t("天气: ", "Weather: ") + weatherLabel(weather.code));
+      write(t("气温: ", "Temperature: ") + Math.round(weather.temperature) + " °C");
+      write(t("相对湿度: ", "Relative humidity: ") + Math.round(weather.humidity) + "%");
+      setStatus(echo, "success");
+    } catch {
+      write(t("天气服务不可用。", "Weather service unavailable."), "shell-error");
+      setStatus(echo, "failure");
+    }
   };
   const run = (raw: string) => {
     const line = raw.trim();
