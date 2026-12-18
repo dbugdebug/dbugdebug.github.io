@@ -1,0 +1,329 @@
+diff --git a/src/layouts/BaseLayout.astro b/src/layouts/BaseLayout.astro
+index c61e14c..94fbddc 100644
+--- a/src/layouts/BaseLayout.astro
++++ b/src/layouts/BaseLayout.astro
+@@ -1,5 +1,6 @@
+ ---
+ import "../styles/global.css";
++import Shell from "../components/Shell.astro";
+ import { site, nav } from "../data/site";
+ 
+ interface Props {
+@@ -14,7 +15,7 @@ const isCurrent = (href: string) => href === `/${lang}/`
+   : Astro.url.pathname.startsWith(href);
+ ---
+ <!doctype html>
+-<html lang={lang} data-theme="dark">
++<html lang={lang} data-theme="light">
+   <head>
+     <meta charset="UTF-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1" />
+@@ -28,9 +29,9 @@ const isCurrent = (href: string) => href === `/${lang}/`
+     <script is:inline>
+       try {
+         const savedTheme = localStorage.getItem("theme");
+-        document.documentElement.dataset.theme = savedTheme === "light" || savedTheme === "dark" ? savedTheme : "dark";
++        document.documentElement.dataset.theme = savedTheme === "light" || savedTheme === "dark" ? savedTheme : "light";
+       } catch {
+-        document.documentElement.dataset.theme = "dark";
++        document.documentElement.dataset.theme = "light";
+       }
+     </script>
+     <title>{title === site.name ? site.name : `${title} — ${site.name}`}</title>
+@@ -55,6 +56,7 @@ const isCurrent = (href: string) => href === `/${lang}/`
+         </nav>
+       </header>
+       <main id="main-content">
++        <Shell lang={lang} home={Astro.url.pathname === `/${lang}/`} />
+         <slot />
+       </main>
+       <footer class="site-footer">
+diff --git a/src/styles/global.css b/src/styles/global.css
+index cee70f6..73489eb 100644
+--- a/src/styles/global.css
++++ b/src/styles/global.css
+@@ -156,3 +156,56 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid
+   .project-card p, .tag-row { margin-top: -6px; }
+   .project-top { flex-direction: row; justify-content: space-between; }
+ }
++
++/* DBUGShell: restrained, theme-aware terminal chrome across every route. */
++body { font-family: var(--mono), "PingFang SC", "Microsoft YaHei", monospace; }
++.site-shell { width: min(1120px, calc(100% - 48px)); }
++.site-header { position: relative; min-height: 64px; border-bottom: 1px solid var(--line); }
++.wordmark, .main-nav, .hero h1, .section-heading h2, .page-heading h1,
++.article-header h1, .post-card h3, .project-card h3, .project-card h2 { font-family: var(--mono), "PingFang SC", monospace; }
++.wordmark::before { content: "~/"; color: var(--accent); }
++.wordmark-icon { border-radius: 5px; }
++.main-nav a::before { content: "./"; color: var(--muted); font: 11px var(--mono); }
++.shell { margin: 22px 0 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
++.shell-bar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; background: var(--surface-2); }
++.shell-lights { display: inline-flex; gap: 6px; }
++.shell-lights i { width: 10px; height: 10px; border-radius: 50%; background: #e36a62; }
++.shell-lights i:nth-child(2) { background: #d4a43a; }
++.shell-lights i:nth-child(3) { background: #47a66b; }
++.shell-badge { margin-left: auto; font-size: 10px; }
++.shell-body { padding: 16px 20px; }
++.shell-welcome strong { font-size: 17px; color: var(--text); }
++.shell-welcome p { margin: 2px 0 12px; color: var(--muted); font-size: 13px; }
++.shell-output { font: 13px/1.7 var(--mono), "PingFang SC", monospace; overflow-wrap: anywhere; }
++.shell-output:empty { display: none; }
++.shell-output:not(:empty) { margin: 8px 0 14px; max-height: 420px; overflow-y: auto; }
++.shell-line { white-space: pre-wrap; min-height: 1.7em; }
++.shell-line a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
++.shell-echo, .shell-prompt { color: var(--accent); }
++.shell-error { color: #c84c4c; }
++.shell-accent { color: var(--accent); }
++.shell-form { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px; }
++.shell-prompt { flex: 0 0 auto; font: 13px var(--mono); }
++.shell-prompt em { font-style: normal; color: var(--text); }
++.shell-form input { min-width: 0; flex: 1; width: 100%; padding: 6px 4px; color: var(--text); background: transparent; border: 0; border-bottom: 1px solid transparent; border-radius: 0; font: 14px var(--mono), "PingFang SC", monospace; }
++.shell-form input:focus { outline: none; border-bottom-color: var(--accent); }
++.shell-form button, .shell-shortcuts button { color: var(--accent); background: transparent; border: 1px solid var(--line); border-radius: 5px; cursor: pointer; }
++.shell-form button { padding: 4px 10px; font-size: 12px; }
++.shell-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; color: var(--muted); font-size: 11px; }
++.shell-shortcuts button { padding: 2px 7px; font: 11px/1.6 var(--mono); }
++.shell-shortcuts button:hover, .shell-form button:hover { border-color: var(--accent); }
++.hero { padding: 36px 0 28px; }
++.hero h1 { font-size: clamp(30px, 4vw, 44px); }
++.content-section { padding: 30px 0; }
++.page-heading { padding: 30px 0 20px; }
++.post-card, .project-card { border-radius: 6px; background: var(--surface); }
++.eyebrow::before { content: "> "; color: var(--accent); }
++.article { padding-top: 28px; }
++.prose { font-family: var(--sans); }
++@media (max-width: 760px) {
++  .site-shell { width: calc(100% - 28px); }
++  .shell-body { padding: 12px; }
++  .shell-form { flex-wrap: wrap; gap: 6px; }
++  .shell-prompt { width: 100%; }
++  .shell { margin-top: 14px; }
++}
+diff --git a/src/components/Shell.astro b/src/components/Shell.astro
+new file mode 100644
+index 0000000..d59ad9c
+--- /dev/null
++++ b/src/components/Shell.astro
+@@ -0,0 +1,38 @@
++---
++import { getCollection } from "astro:content";
++import { getPostPath } from "../utils/content";
++import { site, projects } from "../data/site";
++interface Props { lang: "zh" | "en"; home: boolean }
++const { lang, home } = Astro.props;
++const posts = (await getCollection("blog", ({ data }) => !data.draft && data.lang === lang))
++  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
++  .map(p => ({ title: p.data.title, description: p.data.description, tags: p.data.tags,
++    slug: p.id.split("/").slice(1).join("/"), body: p.body || "", url: getPostPath(lang, p.id) }));
++const data = { lang, home, posts, name: site.name, projects: projects.map(p => ({ name: p.name, href: p.href })) };
++---
++<section class="shell" aria-label={lang === "zh" ? "交互终端" : "Interactive terminal"} data-shell={JSON.stringify(data)}>
++  <div class="shell-bar">
++    <span class="shell-lights" aria-hidden="true"><i></i><i></i><i></i></span>
++    <span>dbug@site — zsh</span>
++    <span class="shell-badge">interactive</span>
++  </div>
++  <div class="shell-body">
++    <div class="shell-welcome">
++      {home ? <><strong>DBUG / personal terminal</strong><p>{lang === "zh" ? "输入 help 查看命令，或直接点击下方页面。" : "Type help for commands, or use the links below."}</p></> :
++        <p>{lang === "zh" ? "终端已就绪。输入 help 查看命令。" : "Terminal ready. Type help for commands."}</p>}
++    </div>
++    <div class="shell-output" role="log" aria-live="polite" aria-relevant="additions"></div>
++    <form class="shell-form" autocomplete="off">
++      <label class="shell-prompt" for="shell-input"><span>guest</span><b>@</b><span>dbug</span> <em class="shell-cwd">~</em> <b>❯</b></label>
++      <input id="shell-input" name="command" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label={lang === "zh" ? "终端命令" : "Terminal command"} placeholder={lang === "zh" ? "输入命令…" : "Enter a command…"} />
++      <button type="submit">{lang === "zh" ? "执行" : "Run"} ↵</button>
++    </form>
++    <div class="shell-shortcuts">
++      <span>Tab · {lang === "zh" ? "补全" : "complete"} &nbsp; ↑↓ · {lang === "zh" ? "历史" : "history"}</span>
++      {["help", "tree", "fastfetch"].map(cmd => <button type="button" data-shell-command={cmd}>{cmd}</button>)}
++    </div>
++  </div>
++</section>
++<script>
++  import "../scripts/shell";
++</script>
+diff --git a/src/scripts/shell.ts b/src/scripts/shell.ts
+new file mode 100644
+index 0000000..92003a7
+--- /dev/null
++++ b/src/scripts/shell.ts
+@@ -0,0 +1,178 @@
++type Post = { title: string; description: string; tags: string[]; slug: string; url: string; body: string };
++type ShellData = { lang: "zh" | "en"; home: boolean; posts: Post[]; name: string; projects: { name: string; href: string }[] };
++
++const root = document.querySelector<HTMLElement>("[data-shell]");
++if (root) {
++  const data = JSON.parse(root.dataset.shell || "{}") as ShellData;
++  const zh = data.lang === "zh";
++  const t = (cn: string, en: string) => zh ? cn : en;
++  const input = root.querySelector<HTMLInputElement>("input")!;
++  const form = root.querySelector<HTMLFormElement>("form")!;
++  const output = root.querySelector<HTMLElement>(".shell-output")!;
++  const cwdLabel = root.querySelector<HTMLElement>(".shell-cwd")!;
++  const commands = ["help", "ls", "cd", "pwd", "cat", "open", "search", "tree", "fastfetch", "about", "clear", "theme", "weather", "location", "addr", "ifconfig", "echo", "history", "whoami", "date"];
++  const paths = ["~", "~/blog", "~/about", "~/projects", ...data.posts.map(p => "~/blog/" + p.slug)];
++  let cwd = "~";
++  let history: string[] = [];
++  let cursor = 0;
++  let draft = "";
++  try { history = JSON.parse(sessionStorage.getItem("shell-history") || "[]").filter((x: unknown) => typeof x === "string").slice(-100); } catch { /* storage unavailable */ }
++  cursor = history.length;
++  const write = (text: string, cls = "") => {
++    const line = document.createElement("div");
++    line.className = "shell-line " + cls;
++    line.textContent = text;
++    output.append(line);
++    return line;
++  };
++  const link = (label: string, url: string, line: HTMLElement) => {
++    const a = document.createElement("a");
++    a.textContent = label;
++    a.href = url;
++    line.append(a);
++  };
++  const listPosts = (posts: Post[]) => {
++    if (!posts.length) { write(t("没有匹配的文章。", "No matching posts.")); return; }
++    for (const p of posts) link(p.slug + "  —  " + p.title, p.url, write(""));
++  };
++  const resolve = (arg: string) => {
++    const parts = (arg.startsWith("~") ? arg : arg.startsWith("/") ? "~" + arg : cwd + "/" + arg).split("/");
++    const stack: string[] = [];
++    for (const part of parts) {
++      if (!part || part === ".") continue;
++      if (part === "..") { if (stack.length > 1) stack.pop(); }
++      else stack.push(part);
++    }
++    return stack.join("/") || "~";
++  };
++  const findPost = (arg: string) => {
++    const normalized = resolve(arg).replace(/^~\/blog\//, "");
++    return data.posts.find(p => p.slug === normalized || p.slug === arg || p.title === arg);
++  };
++  const weather = async (withWeather: boolean) => {
++    if (!navigator.geolocation) { write(t("浏览器不支持定位。", "Geolocation unavailable.")); return; }
++    write(t("等待浏览器定位授权…", "Waiting for location permission…"));
++    navigator.geolocation.getCurrentPosition(async pos => {
++      const { latitude, longitude } = pos.coords;
++      write(`GPS: ${latitude.toFixed(3)}, ${longitude.toFixed(3)}`);
++      if (!withWeather) return;
++      try {
++        const params = new URLSearchParams({ latitude: String(latitude), longitude: String(longitude), current: "temperature_2m,weather_code", timezone: "auto" });
++        const res = await fetch("https://api.open-meteo.com/v1/forecast?" + params, { signal: AbortSignal.timeout(12000) });
++        if (!res.ok) throw new Error();
++        const body = await res.json();
++        if (!body.current) throw new Error();
++        const code = body.current.weather_code as number;
++        const condition = code === 0 ? t("晴", "Clear") : code <= 3 ? t("多云", "Cloudy") : code <= 48 ? t("雾", "Fog") : code <= 67 ? t("雨", "Rain") : code <= 77 ? t("雪", "Snow") : code <= 82 ? t("阵雨", "Showers") : code <= 86 ? t("阵雪", "Snow showers") : t("雷暴", "Thunderstorm");
++        write(`${condition} · ${body.current.temperature_2m} °C · Open-Meteo`);
++      } catch { write(t("天气服务暂不可用。", "Weather service unavailable.")); }
++    }, () => write(t("定位失败或未获授权。", "Location denied or unavailable.")), { timeout: 10000, maximumAge: 300000 });
++  };
++  const run = (raw: string) => {
++    const line = raw.trim();
++    write(`guest@dbug ${cwd} ❯ ${line}`, "shell-echo");
++    if (!line) return;
++    history.push(line); history = history.slice(-100); cursor = history.length;
++    try { sessionStorage.setItem("shell-history", JSON.stringify(history)); } catch { /* storage unavailable */ }
++    // A deliberately limited parser: no shell evaluation, pipes or substitutions.
++    const words = line.match(/"[^"]*"|'[^']*'|\S+/g)?.map(w => w.replace(/^(['"])(.*)\1$/, "$2")) || [];
++    const cmd = words.shift() || "";
++    const arg = words.join(" ");
++    switch (cmd) {
++      case "help":
++        write(t("文章：ls [路径] · cd [路径] · pwd · cat/open <文章> · search <关键词> · tree", "Writing: ls [path] · cd [path] · pwd · cat/open <post> · search <query> · tree"));
++        write(t("站点：fastfetch · about · theme [light|dark] · clear", "Site: fastfetch · about · theme [light|dark] · clear"));
++        write(t("工具：location（定位）· weather（定位与天气）· addr/ifconfig（公网 IP）· echo · history · whoami · date", "Tools: location · weather · addr/ifconfig (public IP) · echo · history · whoami · date")); break;
++      case "pwd": write(cwd); break;
++      case "cd": {
++        const target = arg ? resolve(arg) : "~";
++        if (["~", "~/blog", "~/projects", "~/about"].includes(target)) { cwd = target; cwdLabel.textContent = cwd; }
++        else write(t("目录不存在：", "No such directory: ") + arg);
++        break;
++      }
++      case "ls": {
++        const target = arg ? resolve(arg) : cwd;
++        if (target === "~") write("about/   blog/   projects/");
++        else if (target === "~/blog") listPosts(data.posts);
++        else if (target === "~/projects") data.projects.forEach(p => link(p.name + " ↗", p.href, write("")));
++        else if (target === "~/about") write(t("使用 fastfetch 或 open /about 查看。", "Use fastfetch or open /about."));
++        else write(t("目录不存在：", "No such directory: ") + target);
++        break;
++      }
++      case "tree":
++        write("~");
++        write("├── about/");
++        write("├── blog/");
++        data.posts.forEach((p, i) => link((i === data.posts.length - 1 ? "│   └── " : "│   ├── ") + p.slug, p.url, write("")));
++        write("└── projects/");
++        data.projects.forEach(p => write("    └── " + p.name)); break;
++      case "search": {
++        if (!arg) { write("search <keyword>"); break; }
++        const q = arg.toLocaleLowerCase();
++        listPosts(data.posts.filter(p => [p.title, p.description, p.slug, p.body, ...p.tags].join(" ").toLocaleLowerCase().includes(q))); break;
++      }
++      case "cat": case "open": {
++        if (arg === "/about" || arg === "about" || arg === "~/about") { link(t("打开关于我 →", "Open About →"), "/" + data.lang + "/about/", write("")); break; }
++        const p = findPost(arg);
++        if (!p) { write(t("未找到文章。用 ls 或 search 查看。", "Post not found. Try ls or search.")); break; }
++        link(p.title + " →", p.url, write(p.description + " "));
++        if (cmd === "open") window.location.assign(p.url);
++        break;
++      }
++      case "about": link(t("关于我 →", "About me →"), "/" + data.lang + "/about/", write("")); break;
++      case "fastfetch":
++        write("  ╭──────╮     DBUG", "shell-accent");
++        write("  │ DBUG │     " + t("个人博客 / 学习笔记与项目进度", "Personal blog / notes and projects"));
++        write("  ╰──────╯     zsh · Web terminal");
++        write(t("兴趣：系统编程、分布式系统、无线电与经济学等。", "Interests: systems programming, distributed systems, radio and economics."));
++        link(t("关于我 →", "About me →"), "/" + data.lang + "/about/", write("")); break;
++      case "clear": output.replaceChildren(); break;
++      case "theme":
++        if (arg && !["light", "dark"].includes(arg)) { write("theme [light|dark]"); break; }
++        if (!arg) (document.querySelector<HTMLButtonElement>(".theme-toggle"))?.click();
++        else if (document.documentElement.dataset.theme !== arg) document.querySelector<HTMLButtonElement>(".theme-toggle")?.click();
++        write("theme: " + document.documentElement.dataset.theme); break;
++      case "location": void weather(false); break;
++      case "weather":
++        write(t("定位坐标将发送至 Open-Meteo 获取天气。", "Coordinates are sent to Open-Meteo for weather."));
++        void weather(true); break;
++      case "addr": case "ifconfig":
++        write(t("正在向 ipify 请求公网 IP…", "Requesting public IP from ipify…"));
++        void fetch("https://api.ipify.org?format=json", { signal: AbortSignal.timeout(10000) })
++          .then(r => { if (!r.ok) throw new Error(); return r.json(); })
++          .then((v: { ip: string }) => write("Public IP: " + v.ip))
++          .catch(() => write(t("公网 IP 服务不可用。", "Public IP service unavailable."))); break;
++      case "echo": write(arg); break;
++      case "history": history.forEach((h, i) => write(`${i + 1}  ${h}`)); break;
++      case "whoami": write("guest"); break;
++      case "date": write(new Date().toLocaleString(zh ? "zh-CN" : "en-US")); break;
++      default: write("zsh: command not found: " + cmd + "  (help)", "shell-error");
++    }
++  };
++  form.addEventListener("submit", e => { e.preventDefault(); run(input.value); input.value = ""; });
++  root.querySelectorAll<HTMLButtonElement>("[data-shell-command]").forEach(btn => btn.addEventListener("click", () => {
++    run(btn.dataset.shellCommand || ""); input.focus();
++  }));
++  input.addEventListener("keydown", e => {
++    if (e.isComposing) return;
++    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
++      e.preventDefault();
++      if (cursor === history.length) draft = input.value;
++      cursor = Math.max(0, Math.min(history.length, cursor + (e.key === "ArrowUp" ? -1 : 1)));
++      input.value = cursor === history.length ? draft : history[cursor];
++    } else if (e.key === "Tab" && !e.shiftKey) {
++      const value = input.value;
++      const prefix = value.split(/\s/).pop() || "";
++      const candidates = (/\s/.test(value) ? [...paths, ...data.posts.map(p => p.slug)] : commands).filter(x => x.startsWith(prefix));
++      if (candidates.length) {
++        e.preventDefault();
++        if (candidates.length === 1) input.value = value.slice(0, value.length - prefix.length) + candidates[0] + " ";
++        else write(candidates.join("  "));
++      }
++    } else if (e.ctrlKey && e.key.toLowerCase() === "l") {
++      e.preventDefault(); output.replaceChildren();
++    } else if (e.ctrlKey && e.key.toLowerCase() === "c" && input.value) {
++      e.preventDefault(); write(input.value + "^C"); input.value = "";
++    }
++  });
++}

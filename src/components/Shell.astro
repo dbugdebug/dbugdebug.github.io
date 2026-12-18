@@ -1,0 +1,39 @@
+---
+import { getCollection } from "astro:content";
+import { getPostPath } from "../utils/content";
+import { site, projects } from "../data/site";
+interface Props { lang: "zh" | "en"; home: boolean }
+const { lang, home } = Astro.props;
+const posts = (await getCollection("blog", ({ data }) => !data.draft && data.lang === lang))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .map(p => ({ title: p.data.title, description: p.data.description, tags: p.data.tags,
+    slug: p.id.split("/").slice(1).join("/"), body: p.body || "", url: getPostPath(lang, p.id) }));
+const data = { lang, home, posts, name: site.name, projects: projects.map(p => ({ name: p.name, href: p.href })) };
+---
+<section class="shell" aria-label={lang === "zh" ? "交互终端" : "Interactive terminal"} data-shell={JSON.stringify(data)}>
+  <div class="shell-bar">
+    <span class="shell-title">&gt;_ DBUG</span>
+    <span class="shell-bar-path">~/terminal</span>
+    <span class="shell-badge">zsh</span>
+  </div>
+  <div class="shell-body">
+    <div class="shell-session">
+      <div><span class="session-label">tty</span> <span>tty1</span> <span class="session-label">·</span> <time class="shell-clock"></time></div>
+      <div><span class="session-label">login from</span> <span class="shell-ip">{lang === "zh" ? "查询中…" : "looking up…"}</span></div>
+    </div>
+    <div class="shell-output" role="log" aria-live="polite" aria-relevant="additions"></div>
+    <form class="shell-form" autocomplete="off">
+      <label class="shell-prompt" for="shell-input"><span>guest</span><b>@</b><span>dbug</span> <em class="shell-cwd">~</em> <b class="shell-status" data-status="idle" title="Exit status">&gt;</b></label>
+      <div class="shell-input-wrap"><span class="shell-highlight" aria-hidden="true"></span>
+      <input id="shell-input" name="command" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label={lang === "zh" ? "终端命令" : "Terminal command"} placeholder={lang === "zh" ? "输入命令…" : "Enter a command…"} /></div>
+      <button type="submit">{lang === "zh" ? "执行" : "Run"} ↵</button>
+    </form>
+  </div>
+    <div class="shell-shortcuts">
+      <span>Tab · {lang === "zh" ? "补全" : "complete"} &nbsp; ↑↓ · {lang === "zh" ? "历史" : "history"}</span>
+      {["help", "ls", "tree", "fastfetch", "ifconfig"].map(cmd => <button type="button" data-shell-command={cmd}>{cmd}</button>)}
+    </div>
+</section>
+<script>
+  import "../scripts/shell";
+</script>

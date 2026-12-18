@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import Shell from "../components/Shell.astro";
 import { site, nav } from "../data/site";
 
 interface Props {
@@ -8,6 +9,7 @@ interface Props {
   lang?: "zh" | "en";
 }
 const { title, description = site.description, lang = "zh" } = Astro.props;
+const isHome = Astro.url.pathname === `/${lang}/`;
 const canonical = new URL(Astro.url.pathname, site.url).toString();
 const isCurrent = (href: string) => href === `/${lang}/`
   ? Astro.url.pathname === href
@@ -20,7 +22,7 @@ const isCurrent = (href: string) => href === `/${lang}/`
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0e1013" />
+    <meta name="theme-color" content="#000000" />
     <link rel="canonical" href={canonical} />
     <link rel="alternate" type="application/rss+xml" title={`${site.name} RSS`} href="/rss.xml" />
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
@@ -39,12 +41,12 @@ const isCurrent = (href: string) => href === `/${lang}/`
         data-cf-beacon={JSON.stringify({ token: import.meta.env.PUBLIC_CF_BEACON_TOKEN })}></script>
     )}
   </head>
-  <body>
+  <body class={Astro.url.pathname === `/${lang}/` ? "terminal-home" : undefined}>
     <a class="skip-link" href="#main-content">{lang === "zh" ? "跳到正文" : "Skip to content"}</a>
     <div class="site-shell">
       <header class="site-header">
         <a class="wordmark" href={`/${lang}/`} aria-label={site.name}>
-          <img class="wordmark-icon" src="/favicon.png" width="34" height="34" alt="" />
+          <span class="wordmark-glyph" aria-hidden="true">&gt;_</span>
           <span>{site.name}</span>
         </a>
         <nav class="main-nav" aria-label="Main navigation">
@@ -55,7 +57,16 @@ const isCurrent = (href: string) => href === `/${lang}/`
         </nav>
       </header>
       <main id="main-content">
-        <slot />
+        {isHome ? <><Shell lang={lang} home /><slot /></> :
+          <div class="reading-panel">
+            <div class="reading-bar">
+              <a href={`/${lang}/`}>~/</a>
+              <span>{Astro.url.pathname.split("/").filter(Boolean).slice(1).join(" / ") || "home"}</span>
+              <span class="reading-title">{title}</span>
+            </div>
+            <div class="reading-content"><slot /></div>
+          </div>
+        }
       </main>
       <footer class="site-footer">
         <div>
@@ -85,6 +96,7 @@ const isCurrent = (href: string) => href === `/${lang}/`
       toggle?.addEventListener("click", () => {
         const next = isDarkTheme() ? "light" : "dark";
         root.dataset.theme = next;
+        document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#000000" : "#ffffff");
         toggle.setAttribute("aria-pressed", String(next === "dark"));
         toggle.setAttribute("aria-label", themeLabel(next === "dark"));
         toggle.setAttribute("title", themeLabel(next === "dark"));
