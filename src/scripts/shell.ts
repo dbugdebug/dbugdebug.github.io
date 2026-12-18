@@ -21,10 +21,43 @@ if (root) {
   };
   updateClock();
   window.setInterval(updateClock, 1000);
-  void fetch("https://ipapi.co/json/", { signal: AbortSignal.timeout(12000) })
-    .then(r => { if (!r.ok) throw new Error(); return r.json(); })
-    .then((geo: { ip?: string }) => { ipLabel.textContent = geo.ip || t("不可用", "unavailable"); })
+  const fetchJson = async (url: string): Promise<Record<string, unknown>> => {
+    const response = await fetch(url, { signal: AbortSignal.timeout(7000), cache: "no-store" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    return await response.json() as Record<string, unknown>;
+  };
+  let ipRequest: Promise<string> | null = null;
+  const publicIp = (): Promise<string> => {
+    if (!ipRequest) {
+      ipRequest = (async () => {
+        for (const url of ["https://api64.ipify.org?format=json", "https://api.ipify.org?format=json"]) {
+          try {
+            const data = await fetchJson(url);
+            if (typeof data.ip === "string" && data.ip) return data.ip;
+          } catch { /* Try the next IP service. */ }
+        }
+        throw new Error("IP services unavailable");
+      })().catch(error => { ipRequest = null; throw error; });
+    }
+    return ipRequest;
+  };
+  void publicIp().then(ip => { ipLabel.textContent = ip; })
     .catch(() => { ipLabel.textContent = t("不可用", "unavailable"); });
+  type Geo = { city: string; region: string; country: string; latitude: number; longitude: number };
+  const locateIp = async (ip: string): Promise<Geo> => {
+    const encoded = encodeURIComponent(ip);
+    for (const url of ["https://ipwho.is/" + encoded, "https://ipapi.co/" + encoded + "/json/"]) {
+      try {
+        const geo = await fetchJson(url);
+        if (geo.success === false || geo.error) continue;
+        const latitude = Number(geo.latitude), longitude = Number(geo.longitude);
+        if (geo.latitude == null || geo.longitude == null || !Number.isFinite(latitude) || !Number.isFinite(longitude)) continue;
+        return { city: String(geo.city || ""), region: String(geo.region || ""),
+          country: String(geo.country_name || geo.country || ""), latitude, longitude };
+      } catch { /* Try the next location service. */ }
+    }
+    throw new Error("Location services unavailable");
+  };
   const commands = ["help", "man", "ls", "ll", "cd", "pwd", "cat", "open", "blog", "about", "projects",
     "search", "find", "tree", "fastfetch", "clear", "theme", "addr", "ifconfig", "echo", "printf",
     "history", "whoami", "date", "cal", "uptime", "uname", "hostname", "env", "printenv", "which",
@@ -98,28 +131,34 @@ if (root) {
     : n <= 77 ? t("雪", "Snow") : n <= 82 ? t("阵雨", "Showers") : n <= 86 ? t("阵雪", "Snow showers") : t("雷暴", "Thunderstorm");
   const ifconfig = async (echo: HTMLElement) => {
     setStatus(echo, "pending");
-    write(t("通过 ipapi.co 查询公网 IP 和近似城市；天气由 Open-Meteo 提供。", "Looking up public IP and approximate city via ipapi.co; weather from Open-Meteo."));
+    write(t("查询公网 IP、近似城市与天气…", "Looking up public IP, approximate city and weather…"));
+    let ip: string;
     try {
-      const response = await fetch("https://ipapi.co/json/", { signal: AbortSignal.timeout(12000) });
-      if (!response.ok) throw new Error();
-      const geo = await response.json();
-      if (geo.error || !geo.ip) throw new Error();
-      write("IP: " + geo.ip);
-      write(t("城市（估算）: ", "City (approx.): ") + [geo.city, geo.region, geo.country_name].filter(Boolean).join(", "));
-      if (typeof geo.latitude !== "number" || typeof geo.longitude !== "number") {
-        write(t("无可用城市坐标。", "Location coordinates unavailable."), "shell-error"); setStatus(echo, "failure"); return;
-      }
-      const params = new URLSearchParams({ latitude: String(geo.latitude), longitude: String(geo.longitude),
-        current: "temperature_2m,weather_code", timezone: "auto" });
-      try {
-        const res = await fetch("https://api.open-meteo.com/v1/forecast?" + params, { signal: AbortSignal.timeout(12000) });
-        if (!res.ok) throw new Error();
-        const body = await res.json();
-        if (!body.current || typeof body.current.weather_code !== "number") throw new Error();
-        write(t("天气: ", "Weather: ") + weatherLabel(body.current.weather_code) + " · " + body.current.temperature_2m + " °C · Open-Meteo");
-      } catch { write(t("天气服务不可用。", "Weather service unavailable."), "shell-error"); setStatus(echo, "failure"); return; }
-      setStatus(echo, "success");
-    } catch { write(t("IP 查询失败，可能是服务限流或网络不可用。", "IP lookup failed: service limited or unavailable."), "shell-error"); setStatus(echo, "failure"); }
+      ip = await publicIp();
+      ipLabel.textContent = ip;
+      write("IP: " + ip);
+    } catch {
+      write(t("公网 IP 服务不可用，请检查网络后重试。", "Public IP services unavailable. Check your connection and retry."), "shell-error");
+      setStatus(echo, "failure"); return;
+    }
+    let geo: Geo;
+    try {
+      geo = await locateIp(ip);
+      write(t("城市（估算）: ", "City (approx.): ") + [geo.city, geo.region, geo.country].filter(Boolean).join(", "));
+    } catch {
+      write(t("IP 已获取，城市服务不可用。", "IP available; location services unavailable."), "shell-error");
+      setStatus(echo, "failure"); return;
+    }
+    const params = new URLSearchParams({ latitude: String(geo.latitude), longitude: String(geo.longitude),
+      current: "temperature_2m,weather_code", timezone: "auto" });
+    try {
+      const res = await fetch("https://api.open-meteo.com/v1/forecast?" + params, { signal: AbortSignal.timeout(12000) });
+      if (!res.ok) throw new Error();
+      const body = await res.json();
+      if (!body.current || typeof body.current.weather_code !== "number") throw new Error();
+      write(t("天气: ", "Weather: ") + weatherLabel(body.current.weather_code) + " · " + body.current.temperature_2m + " °C · Open-Meteo");
+    } catch { write(t("天气服务不可用。", "Weather service unavailable."), "shell-error"); setStatus(echo, "failure"); return; }
+    setStatus(echo, "success");
   };
   const run = (raw: string) => {
     const line = raw.trim();
