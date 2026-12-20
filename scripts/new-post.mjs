@@ -35,3 +35,6 @@ Write your article here.
 `;
 fs.writeFileSync(file, template);
 console.log(`Created ${file}`);
+const assetsDir = path.join(dir, slug);
+fs.mkdirSync(assetsDir, { recursive: true });
+console.log(`Assets dir: ${assetsDir}/ (reference files as ./${slug}/<file>)`);

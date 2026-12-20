@@ -66,7 +66,14 @@ comments: true
 ---
 ```
 
-Use ordinary Markdown for portability. Store images in `public/images/` and reference them as `/images/example.webp`.
+Use ordinary Markdown for portability. Keep images next to the article, not in `public/`:
+
+```text
+src/content/blog/zh/my-first-post.md
+src/content/blog/zh/my-first-post/example.webp
+```
+
+Reference them with a path relative to the Markdown file, e.g. `![screenshot](./my-first-post/example.webp)`. `npm run new-post` creates the matching `<slug>/` directory. Images shared by several posts can live in `src/assets/` and be referenced with a relative path such as `../../../assets/example.webp`. At build time Astro copies and optimises these images into `_astro/`; the originals stay in the repository as source.
 
 ## Search
 
